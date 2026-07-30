@@ -1,18 +1,39 @@
+const { BOT } = require("../config");
+
+const escapeHtml = (text) =>
+  String(text ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+
+const escapeMarkdown = (text) => {
+  if (text === null || text === undefined) return "";
+  return String(text)
+    .replace(/_/g, "\\_")
+    .replace(/\*/g, "\\*")
+    .replace(/\[/g, "\\[")
+    .replace(/\]/g, "\\]")
+    .replace(/`/g, "\\`");
+};
+
+const botMention = () => BOT.BOT_USERNAME || "GoldenBiteBot";
+
 const adminStartText = (msg, username) => {
   return `
-🛍️ <b>Assalomu alaykum, ${msg.from.first_name}!</b>
-Siz <b>GoldenBite botining admin panelidasiz. 👨‍💼</b>  
-    
+🛍️ <b>Assalomu alaykum, ${escapeHtml(msg.from.first_name)}!</b>
+Siz <b>GoldenBite botining admin panelidasiz. 👨‍💼</b>
+
 Bu yerda siz quyidagi amallarni bajarishingiz mumkin:
-🔹 Mahsulotlar ro‘yxatini ko‘rish  
-🔹 Yangi mahsulot qo‘shish  
+🔹 Mahsulotlar ro‘yxatini ko‘rish
+🔹 Yangi mahsulot qo‘shish
 🔹 Mijozlarni kuzatish
 
-Go‘sht mahsulotlarini ko‘rish uchun inline qidiruvdan foydalaning:
-👉 <u>@${username}</u> mahsulotlar  
+Mahsulotlarni ko‘rish uchun inline qidiruvdan foydalaning:
+👉 <u>@${escapeHtml(username || botMention())}</u>
 
 Yoki yangi mahsulot qo‘shmoqchi bo‘lsangiz:
-➕ <b>Mahsulotlarni Qo'shish</b> tugmasini bosing.  
+➕ <b>Mahsulotlar menyusi</b> tugmasini bosing.
 
 <b>Botdan unumli foydalanish uchun iltimos, menyudagi buyruqlardan foydalaning.</b>
 `;
@@ -20,13 +41,13 @@ Yoki yangi mahsulot qo‘shmoqchi bo‘lsangiz:
 
 const clientRegistered = (msg) => {
   return `
-👋 Assalomu alaykum ${msg.from.first_name || ""}!
+👋 Assalomu alaykum ${escapeHtml(msg.from.first_name || "")}!
 
-Ro‘yxatdan o‘tish jarayoniga xush kelibsiz 📝  
+Ro‘yxatdan o‘tish jarayoniga xush kelibsiz 📝
 Iltimos, quyidagi bosqichlarni ketma-ket to‘ldiring:
 
-1️⃣ Ism va familiyangizni kiriting  
-2️⃣ 📞 Telefon raqamingizni kiriting
+1️⃣ Ismingizni kiriting
+2️⃣ 📞 Telefon raqamingizni yuboring
 
 Jarayonni yakunlagach, siz bizning xizmatlardan to‘liq foydalanishingiz mumkin bo‘ladi ✅
   `;
@@ -34,127 +55,95 @@ Jarayonni yakunlagach, siz bizning xizmatlardan to‘liq foydalanishingiz mumkin
 
 const clientStartText = (msg) => {
   return `
-🍔 <b>Assalomu alaykum, ${msg.from.first_name}!</b>  
-Sizni <b>GoldenBite FastFood</b> botida ko‘rib turganimizdan xursandmiz! 👋  
+🍔 <b>Assalomu alaykum, ${escapeHtml(msg.from.first_name)}!</b>
+Sizni <b>GoldenBite FastFood</b> botida ko‘rib turganimizdan xursandmiz! 👋
 
-Bu bot orqali siz:  
-🔹 Tabiiy va sifatli FastFood mahsulotlarini ko‘rishingiz mumkin  
-🔹 Buyurtma berish yoki ma’lumot olish imkoniga egasiz  
-🔹 Admin bilan bog‘lanishingiz mumkin  
+Bu bot orqali siz:
+🔹 Tabiiy va sifatli FastFood mahsulotlarini ko‘rishingiz mumkin
+🔹 Buyurtma berish yoki ma’lumot olish imkoniga egasiz
 
-Go‘sht mahsulotlarini ko‘rish uchun inline qidiruvdan foydalaning:  
-👉 <u>@fc_77_Bot</u> mahsulotlar  
+Mahsulotlarni ko‘rish uchun inline qidiruvdan foydalaning:
+👉 <u>@${escapeHtml(botMention())}</u>
 
-Yoki pastdagi menyudan kerakli bo‘limni tanlang 👇  
+Yoki pastdagi menyudan kerakli bo‘limni tanlang 👇
 
-<b>GoldenBite — Sifat, Ta’m va Ishonch!</b> 🍕
+<b>GoldenBite — Sifat, Ta’m va Ishonch!</b>
   `;
 };
 
 const productsMenu = () => {
   return `
-🍔 *FastFoodlar menyusiga xush kelibsiz!* 😎  
+🍔 *FastFoodlar menyusiga xush kelibsiz!*
 
-Bu yerda siz eng *mazali* va *issiq* fastfood taomlarini topasiz 🔥  
-Har bir taom *yangi masalliqlardan* tayyorlanadi va *tezkor yetkazib beriladi!* 🚗💨  
+Bu yerda siz eng *mazali* va *issiq* fastfood taomlarini topasiz
+Har bir taom *yangi masalliqlardan* tayyorlanadi!
 
-📋 *Menyudan tanlang:*  
-🍕 Pitsa turlari  
-🍔 Burgerlar  
-🌯 Lavash va donerlar  
-🍟 Kartoshka fri & setlar
-🥤 Ichimliklar
-
-*FastFood — Mazza qilib ovqatlaning!* 🍔🔥
+📋 *Kategoriyadan tanlang yoki barcha mahsulotlarni oching*
 `;
 };
 
 const newProductsText = () => {
   return `
-🌟 *Yangi mahsulot qo‘shish bo‘limi* 🌟
+🌟 *Yangi mahsulot qo‘shish bo‘limi*
 
 🛒 _Iltimos, quyidagi ma’lumotlarni kiriting:_
 
-1️⃣ *Kategoriya nomi* — (masalan: Lavash)
-2️⃣ *Mahsulot nomi* — (masalan: Lavash, Pishloqli)
-3️⃣ *Narxi* (so‘mda) — (masalan: 15500000)
-4️⃣ *Og'irlik* (kg, g, gr) - (masalan: 1kg, 500g)
-5️⃣ *Halol* (⚠️ Eslatma botda faqat halol narsalar sotiladi)
-6️⃣ *Calories* (kcalda) - (masalan: 500kcal)
-7️⃣ *Tavsif* _(ixtiyoriy)_ — qisqacha ma’lumot yozing
-8️⃣ *Mahsulot rasmi* 📸 — bitta rasm yuboring
+1️⃣ *Kategoriya*
+2️⃣ *Mahsulot nomi*
+3️⃣ *Narxi* (so‘mda)
+4️⃣ *Og'irlik*
+5️⃣ *Halol*
+6️⃣ *Calories*
+7️⃣ *Tavsif*
+8️⃣ *Mahsulot rasmi*
 
-⚠️ _Eslatma_: Har bir bosqichda bot sizdan alohida ma’lumot so‘raydi.  
-Ma’lumotlar to‘liq kiritilgach, bot mahsulotni bazaga qo‘shadi ✅
-
-Categoryni kiriting 👇
+Categoryni tanlang 👇
 `;
 };
 
 const showLastProduct = (product) => {
   return `
-  <b>${product.category.name || "Ko‘rsatilmagan"}</b>
-  
-🍔 <b>${product.name || "Noma'lum mahsulot"}</b>
-💰 <b>Narx:</b> ${product.price ? product.price + " UZS" : "Narx mavjud emas"}
-⚖️ <b>Og‘irligi:</b> ${product.weight || "Ko‘rsatilmagan"}
-🔥 <b>Kcal:</b> ${product.calories || "Ko‘rsatilmagan"}
+  <b>${escapeHtml(product.category?.name || "Ko‘rsatilmagan")}</b>
+
+🍔 <b>${escapeHtml(product.name || "Noma'lum mahsulot")}</b>
+💰 <b>Narx:</b> ${product.price ? escapeHtml(product.price) + " UZS" : "Narx mavjud emas"}
+⚖️ <b>Og‘irligi:</b> ${escapeHtml(product.weight || "Ko‘rsatilmagan")}
+🔥 <b>Kcal:</b> ${escapeHtml(product.calories || "Ko‘rsatilmagan")}
 🕌 <b>Halol:</b> ${product.isHalal ? "✅ Ha, halol" : "❌ Yo‘q"}
 
-📜 <b>Tavsif:</b> ${product.description || "Tavsif mavjud emas"}
+📜 <b>Tavsif:</b> ${escapeHtml(product.description || "Tavsif mavjud emas")}
 
 ✅ Mahsulotni tasdiqlaysizmi yoki bekor qilasizmi?
 `;
 };
 
-// Markdown v2 uchun escape funksiyasi
-const escapeMarkdown = (text) => {
-  if (!text) return "";
-  return String(text)
-    .replace(/_/g, "\\_")
-    .replace(/\*/g, "\\*")
-    .replace(/\[/g, "\\[")
-    .replace(/\]/g, "\\]")
-    .replace(/\(/g, "\\(")
-    .replace(/\)/g, "\\)")
-    .replace(/~/g, "\\~")
-    .replace(/`/g, "\\`")
-    .replace(/>/g, "\\>")
-    .replace(/#/g, "\\#")
-    .replace(/\+/g, "\\+")
-    .replace(/-/g, "\\-")
-    .replace(/=/g, "\\=")
-    .replace(/\|/g, "\\|")
-    .replace(/\{/g, "\\{")
-    .replace(/\}/g, "\\}")
-    .replace(/\./g, "\\.")
-    .replace(/!/g, "\\!");
-};
+const TELEGRAM_MESSAGE_LIMIT = 3500;
 
 const showClients = (clients) => {
   if (!clients || clients.length === 0) {
-    return "👥 Hozircha hech qanday mijoz topilmadi.";
+    return ["👥 Hozircha hech qanday mijoz topilmadi."];
   }
 
-  return clients
-    .map((client, index) => {
-      const order =
-        client.orders && client.orders.length > 0
-          ? client.orders[client.orders.length - 1]
-          : null;
+  const blocks = clients.map((client, index) => {
+    const order =
+      client.orders && client.orders.length > 0
+        ? client.orders[client.orders.length - 1]
+        : null;
 
-      return `
+    const phone = client.contact?.phone_number || "Ko‘rsatilmagan";
+
+    return `
 ╔═ 🔹 *Mijoz #${index + 1}* ════════════
 👤 Ism: ${escapeMarkdown(client.first_name || "Noma'lum")}
-📞 Telefon: ${escapeMarkdown(client.contact.phone_number || "Ko‘rsatilmagan")}
+📞 Telefon: ${escapeMarkdown(phone)}
 
 📦 *Buyurtma ma’lumotlari:*
 📋 Holat: ${escapeMarkdown(order?.status || "Yo‘q")}
 💰 Umumiy summa: ${
-        order?.total_price
-          ? escapeMarkdown(order.total_price) + " UZS"
-          : "0 UZS"
-      }
+      order?.total_price
+        ? escapeMarkdown(order.total_price) + " UZS"
+        : "0 UZS"
+    }
 
 ${
   order?.items && order.items.length > 0
@@ -170,12 +159,26 @@ ${
 }
 
 🕒 Ro‘yxatdan o‘tgan: ${escapeMarkdown(
-        new Date(client.createdAt).toLocaleString("uz-UZ")
-      )}
+      new Date(client.createdAt).toLocaleString("uz-UZ")
+    )}
 ╚═══════════════════════════════
 `;
-    })
-    .join("\n");
+  });
+
+  const chunks = [];
+  let current = "";
+
+  for (const block of blocks) {
+    if ((current + block).length > TELEGRAM_MESSAGE_LIMIT) {
+      if (current) chunks.push(current);
+      current = block;
+    } else {
+      current += block;
+    }
+  }
+
+  if (current) chunks.push(current);
+  return chunks;
 };
 
 const clientData = (cl) => {
@@ -187,54 +190,70 @@ const clientData = (cl) => {
   return `
 <b>🧾 Mijoz ma'lumotlari</b>
 
-👤 <b>Ism:</b> ${cl.first_name || "—"}
-📛 <b>Username:</b> @${cl.username || "yo'q"}
-📞 <b>Telefon:</b> ${cl.contact?.phone_number || "—"}
-📅 <b>Ro‘yxatdan o‘tgan sana:</b> ${date}
+👤 <b>Ism:</b> ${escapeHtml(cl.first_name || "—")}
+📛 <b>Username:</b> @${escapeHtml(cl.username || "yo'q")}
+📞 <b>Telefon:</b> ${escapeHtml(cl.contact?.phone_number || "—")}
+📅 <b>Ro‘yxatdan o‘tgan sana:</b> ${escapeHtml(date)}
 `;
 };
 
 const paymentText = (totalPrice) => {
   return `
 🛒 Sizning savatingiz tayyor!
-  
-Endi to‘lovni amalga oshirish va buyurtmani yakunlash vaqti keldi.  
-Quyidagi to‘lov usullaridan birini tanlang:
-  
-💳 *PayMe* — mobil ilova orqali tez va qulay to‘lov.  
-💵 *Click* — Click tizimi orqali hisob-kitob qilish imkoniyati.  
-🏦 *PayNet* — bank terminali va onlayn to‘lovni qo‘llab-quvvatlaydi.  
 
-🧮 Jami Narx: *${totalPrice}*
-  
-Kerak bo‘lsa, buyurtmani bekor qilish uchun pastdagi tugmani bosing.
+To‘lov usulini tanlang (yetkazib berganda amalga oshiriladi):
+
+💵 *Naqd* — kuryerga naqd to‘lov
+💳 *Karta* — kuryerga karta orqali to‘lov
+
+🧮 Jami: *${escapeMarkdown(Number(totalPrice || 0).toLocaleString("uz-UZ"))}* so‘m
+
+Kerak bo‘lsa, buyurtmani bekor qilishingiz mumkin.
   `;
 };
 
 const handleConfirmProduct = () => {
   return `
-🎉 *Buyurtmangiz qabul qilindi!*
+🎉 *Buyurtmangiz yetkazib berildi!*
 
-💰 To‘lov muvaffaqiyatli amalga oshirildi.  
-🚚 Sizning buyurtmangiz tez orada yetkazib beriladi.
+🙏 Bizga ishonch bildirganingiz uchun rahmat!
+Yana buyurtma berish uchun menyudan foydalaning.
+`;
+};
 
-🙏 Bizga ishonch bildirganingiz uchun rahmat!  
-Iltimos, buyurtmangizni qabul qilishni kuting.
+const adminNewOrderText = (client, order, methodLabel) => {
+  const items = (order.items || [])
+    .map((item, i) => {
+      const name = item.product?.name || "Noma'lum";
+      return `${i + 1}. ${escapeMarkdown(name)} × ${item.quantity} — ${escapeMarkdown(
+        item.price
+      )} UZS`;
+    })
+    .join("\n");
+
+  return `
+🆕 *Yangi buyurtma!*
+
+👤 ${escapeMarkdown(client.first_name || "Noma'lum")}
+📞 ${escapeMarkdown(client.contact?.phone_number || "—")}
+💬 chatId: \`${escapeMarkdown(client.chatId)}\`
+💳 To‘lov: ${escapeMarkdown(methodLabel)}
+💰 Jami: *${escapeMarkdown(Number(order.total_price || 0).toLocaleString("uz-UZ"))}* so‘m
+
+📦 Mahsulotlar:
+${items || "—"}
 `;
 };
 
 const showAdminKeyboards = () => {
   return `
-🍟 *Mahsulotlar bo‘limi* 🍗
+🍟 *Mahsulotlar bo‘limi*
 
-Bu yerda siz quyidagi amallarni bajarishingiz mumkin 👇  
+Bu yerda siz quyidagi amallarni bajarishingiz mumkin 👇
 
-1️⃣ *Yangi kategoriya qo‘shish* — masalan: Lavash, Ichimliklar, Desertlar  
-2️⃣ *Yangi mahsulot qo‘shish* — nomi, narxi, tavsifi va rasmi bilan  
-3️⃣ *Mavjud mahsulotni tahrirlash (edit)* — nomini, narxini yoki rasmni yangilash  
-
-🛠 _Har bir amalni tanlaganingizdan so‘ng, bot sizni kerakli bosqichlar orqali yo‘naltiradi._  
-Barcha o‘zgarishlar bazaga saqlanadi va darhol menyuda aks etadi ✅  
+1️⃣ *Yangi kategoriya qo‘shish*
+2️⃣ *Yangi mahsulot qo‘shish*
+3️⃣ *Mavjud mahsulotni tahrirlash*
 
 Tanlang, qaysi amalni bajarishni xohlaysiz? 👇
   `;
@@ -242,14 +261,12 @@ Tanlang, qaysi amalni bajarishni xohlaysiz? 👇
 
 const addedCategory = (name) => {
   return `
-📁 *Yangi kategoriya qo‘shish jarayoni*  
+📁 *Yangi kategoriya qo‘shish jarayoni*
 
-Siz quyidagi ma’lumotlarni yubordingiz:  
+🔹 *Kategoriya nomi:* _${escapeMarkdown(name)}_
 
-🔹 *Kategoriya nomi:* _${name}_  
-
-Iltimos, quyidagi ma’lumotni tasdiqlang.  
-Agar to‘g‘ri bo‘lsa — “✅ Ha, saqlash” tugmasini bosing.  
+Iltimos, quyidagi ma’lumotni tasdiqlang.
+Agar to‘g‘ri bo‘lsa — “✅ Ha, saqlash” tugmasini bosing.
 Agar xato kiritilgan bo‘lsa — “❌ Bekor qilish” tugmasini tanlang.
 
 *Tasdiqlaysizmi?*
@@ -260,43 +277,42 @@ const editCategory = () => {
   return `
 📝 *Kategoriya tahrirlash bo‘limi*
 
-Iltimos, ushbu kategoriyaga yangi nom kiriting 👇  
+Iltimos, ushbu kategoriyaga yangi nom kiriting 👇
 Masalan:
-> 🍔 Burgerlar  
-> 🥤 Ichimliklar  
-> 🍰 Shirinliklar  
+> 🍔 Burgerlar
+> 🥤 Ichimliklar
+> 🍰 Shirinliklar
 
 ⚠️ *Eslatma:*
-- Kategoriya nomi bosh harf bilan boshlanishi kerak.  
-- Emoji bilan boshlash tavsiya etiladi.  
+- Kategoriya nomi emoji bilan boshlanishi kerak.
 - Nom iloji boricha qisqa va tushunarli bo‘lsin.
 
 Yangi nomni kiriting ⤵️
 `;
-}
+};
 
 const deleteProduct = () => {
   return `
 🗑 Siz ushbu mahsulotni o‘chirmoqchimisiz?
 
-❗ Siz tanlagan mahsulotni o‘chirish arafasidasiz. Bu amalni tasdiqlaganingizdan so‘ng mahsulot bazadan **butunlay o‘chiriladi**.
+❗ Bu amalni tasdiqlaganingizdan so‘ng mahsulot bazadan *butunlay o‘chiriladi*.
 
 ✅ O‘chirishni tasdiqlaysizmi?
-  `
+  `;
 };
 
 const captionText = (p) => {
   return `
-*${p.category?.name || "Ko‘rsatilmagan"}*
+*${escapeMarkdown(p.category?.name || "Ko‘rsatilmagan")}*
 
-🍔 *${p.name || "Noma'lum mahsulot"}*
-💰 Narxi: *${p.price ? p.price + " UZS" : "Narx mavjud emas"}*
-  
-⚖️ Og‘irligi: *${p.weight || "Ko‘rsatilmagan"}*
-🔥 Kkal: *${p.calories || "Ko‘rsatilmagan"}*
+🍔 *${escapeMarkdown(p.name || "Noma'lum mahsulot")}*
+💰 Narxi: *${p.price ? escapeMarkdown(p.price) + " UZS" : "Narx mavjud emas"}*
+
+⚖️ Og‘irligi: *${escapeMarkdown(p.weight || "Ko‘rsatilmagan")}*
+🔥 Kkal: *${escapeMarkdown(p.calories || "Ko‘rsatilmagan")}*
 🕌 Halol: *${p.isHalal ? "✅ Ha, halol" : "❌ Yo‘q"}*
-  
-📜 *Tavsif*: ${p.description || "Tavsif yo‘q"}
+
+📜 *Tavsif*: ${escapeMarkdown(p.description || "Tavsif yo‘q")}
 `;
 };
 
@@ -304,16 +320,14 @@ const editProductText = () => {
   return `
 ✏️ *Mahsulot tahrirlash bo‘limi*
 
-Bu yerda siz tanlangan mahsulot ma’lumotlarini yangilashingiz mumkin.  
+Quyidagi bo‘limlardan birini tanlang 👇
 
-Quyidagi bo‘limlardan birini tanlang 👇  
-
-▫️ *Nomi* – mahsulot nomini o‘zgartirish uchun  
-▫️ *Narxi* – mahsulot narxini yangilash uchun  
-▫️ *Og‘irligi / Hajmi* – mahsulot miqdorini tuzatish uchun  
-▫️ *Kkal* – kaloriyasini o‘zgartirish uchun  
-▫️ *Tavsif* – mahsulot haqida izohni yangilash uchun  
-▫️ *Rasm* – yangi surat yuklash uchun  
+▫️ *Nomi*
+▫️ *Narxi*
+▫️ *Og‘irligi / Hajmi*
+▫️ *Kkal*
+▫️ *Tavsif*
+▫️ *Rasm*
 
 🛠 *Qaysi qismini tahrirlashni xohlaysiz?*
 `;
@@ -330,10 +344,11 @@ module.exports = {
   clientData,
   paymentText,
   handleConfirmProduct,
+  adminNewOrderText,
   showAdminKeyboards,
   addedCategory,
   editCategory,
   deleteProduct,
   captionText,
-  editProductText
+  editProductText,
 };

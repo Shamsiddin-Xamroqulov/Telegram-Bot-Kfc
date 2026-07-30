@@ -33,21 +33,6 @@ const fastFoodMenu = (categories = []) => {
 
     inline_keyboard.push(row);
   }
-  const pagenation = [
-    {
-      text: `⏮`,
-      callback_data: "prev_page",
-    },
-    {
-      text: `📦/`,
-      callback_data: `count_show`,
-    },
-    {
-      text: `⏭`,
-      callback_data: "next_page",
-    },
-  ];
-  inline_keyboard.push(pagenation);
 
   return { inline_keyboard };
 };
@@ -71,6 +56,7 @@ const categoryMenu = (categories = []) => {
         callback_data: `category_${categories[i + 1]._id}`,
       });
     }
+
     inline_keyboard.push(row);
   }
 
@@ -89,9 +75,9 @@ const checkProducts = () => ({
 const buyProduct = (id, count = 1) => ({
   inline_keyboard: [
     [
-      { text: `➖`, callback_data: `count_minus_${id}` },
+      { text: "➖", callback_data: `count_minus_${id}` },
       { text: `📦/${count}`, callback_data: `count_show_${id}` },
-      { text: `➕`, callback_data: `count_plus_${id}` },
+      { text: "➕", callback_data: `count_plus_${id}` },
     ],
     [
       {
@@ -99,27 +85,17 @@ const buyProduct = (id, count = 1) => ({
         callback_data: `buy_${id}_${count}`,
       },
     ],
-    [
-      {
-        text: `⏭ Davom eitsh`,
-        callback_data: `next`,
-      },
-    ],
+    [{ text: "⏭ Davom etish", callback_data: "next" }],
   ],
 });
 
 const adminProductKeyboard = (id) => ({
   inline_keyboard: [
     [
-      { text: `✏ Tahrirlash`, callback_data: `product_edit_${id}` },
-      { text: `❌ O'chirish`, callback_data: `delete_${id}` },
+      { text: "✏ Tahrirlash", callback_data: `product_edit_${id}` },
+      { text: "❌ O'chirish", callback_data: `delete_${id}` },
     ],
-    [
-      {
-        text: `⏭ Davom eitsh`,
-        callback_data: `next`,
-      },
-    ],
+    [{ text: "⏭ Davom etish", callback_data: "next" }],
   ],
 });
 
@@ -138,44 +114,51 @@ const editName = (id) => ({
   ],
 });
 
-const confirmKeyboard = (chatId, total_price) => ({
+const confirmKeyboard = () => ({
   inline_keyboard: [
     [
-      {
-        text: "✅ Tasdiqlash",
-        callback_data: `confirm_order_${chatId}_totalPrice_${total_price}`,
-      },
-      { text: "❌ Bekor qilish", callback_data: `cancel_order_${chatId}` },
+      { text: "✅ Tasdiqlash", callback_data: "confirm_order" },
+      { text: "❌ Bekor qilish", callback_data: "cancel_order" },
     ],
   ],
 });
 
-const paymentKeyboard = (total_price) => ({
+const paymentKeyboard = () => ({
   inline_keyboard: [
     [
-      { text: "💳 PayMe", callback_data: `payment_${total_price}` },
-      { text: "💵 Click", callback_data: `payment_${total_price}` },
-      { text: "🏦 PayNet", callback_data: `payment_${total_price}` },
+      { text: "💵 Naqd", callback_data: "payment_cash" },
+      { text: "💳 Karta (kuryerga)", callback_data: "payment_card" },
     ],
     [{ text: "❌ Bekor qilish", callback_data: "cancel_payment" }],
+  ],
+});
+
+const deliverOrderKeyboard = (clientChatId, orderId) => ({
+  inline_keyboard: [
+    [
+      {
+        text: "✅ Yetkazib berildi",
+        callback_data: `deliver_order_${clientChatId}_${orderId}`,
+      },
+    ],
   ],
 });
 
 const addedCt = (id) => ({
   inline_keyboard: [
     [
-      { text: `✅ Ha, saqlash`, callback_data: `confirm_category_${id}` },
-      { text: `❌ Bekor qilish`, callback_data: `canceled_category_${id}` },
+      { text: "✅ Ha, saqlash", callback_data: `confirm_category_${id}` },
+      { text: "❌ Bekor qilish", callback_data: `canceled_category_${id}` },
     ],
-    [{ text: `✏ Tahrirlash`, callback_data: `category_edit_${id}` }],
+    [{ text: "✏ Tahrirlash", callback_data: `category_edit_${id}` }],
   ],
 });
 
 const deletePr = (id) => ({
   inline_keyboard: [
     [
-      { text: `✅ Ha, o‘chirilsin`, callback_data: `confirm_delete_${id}` },
-      { text: `❌ Yo‘q, bekor qilish`, callback_data: `cancel_delete_${id}` },
+      { text: "✅ Ha, o‘chirilsin", callback_data: `confirm_delete_${id}` },
+      { text: "❌ Yo‘q, bekor qilish", callback_data: `cancel_delete_${id}` },
     ],
   ],
 });
@@ -192,7 +175,7 @@ const editProductKeyboard = (productId) => ({
       { text: "📜 Tavsif", callback_data: `description_${productId}` },
     ],
     [{ text: "🖼 Rasm", callback_data: `photo_${productId}` }],
-    [{ text: `⏮ Orqaga`, callback_data: `back_${productId}` }],
+    [{ text: "⏮ Orqaga", callback_data: `back_${productId}` }],
   ],
 });
 
@@ -206,6 +189,7 @@ module.exports = {
   editName,
   confirmKeyboard,
   paymentKeyboard,
+  deliverOrderKeyboard,
   adminProductKeyboard,
   addedCt,
   deletePr,

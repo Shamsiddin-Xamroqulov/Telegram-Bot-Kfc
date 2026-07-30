@@ -1,12 +1,18 @@
 const mongoose = require("mongoose");
 const serverConfig = require("../../config.js");
-const {DB} = serverConfig;
+const logger = require("../logger");
 
-async function connection () {
-    await mongoose.connect(DB.dbUri, {
-        dbName: DB.DB_NAME
-    });
-    console.log(`Db successfuly connection`)
-};
+const { DB } = serverConfig;
+
+async function connection() {
+  mongoose.set("strictQuery", true);
+
+  await mongoose.connect(DB.dbUri, {
+    dbName: DB.DB_NAME,
+    serverSelectionTimeoutMS: 10000,
+  });
+
+  logger.info("MongoDB connected", { dbName: DB.DB_NAME });
+}
 
 module.exports = connection;
